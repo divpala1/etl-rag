@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ETL Operator Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --sand: #f5f2ee;
+            --sand-2: #ede9e3;
+            --sand-3: #e2ddd6;
+            --slate: #1c1f2e;
+            --slate-2: #252839;
+            --slate-3: #2e3245;
+            --slate-hi: #363b52;
+            --ink: #1a1c27;
+            --ink-2: #444760;
+            --ink-3: #7a7d96;
+            --accent: #e8622a;
+            --accent-2: #f0855a;
+            --accent-bg: #fdf1eb;
+            --blue: #3b7dd8;
+            --blue-bg: #eef4fd;
+            --green: #2a9d68;
+            --green-bg: #eaf7f1;
+            --amber: #c4800a;
+            --amber-bg: #fef8ec;
+            --red: #d63b3b;
+            --red-bg: #fdf0f0;
+            --border: #ddd9d2;
+            --mono: 'DM Mono', monospace;
+            --sans: 'Outfit', sans-serif;
+            --r: 10px;
+        }
+
+        html,
+        body {
+            height: 100%;
+            background: var(--sand);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 14px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── App shell ─────────────────────────────────── */
+        .app {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            grid-template-rows: 100vh;
+            height: 100vh;
+        }
+
+        /* ── Sidebar ───────────────────────────────────── */
+        .sidebar {
+            background: var(--slate);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-right: 1px solid var(--slate-3);
+        }
+
+        .sidebar-header {
+            padding: 20px 18px 16px;
+            border-bottom: 1px solid var(--slate-3);
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .brand-mark {
+            width: 28px;
+            height: 28px;
+            background: var(--accent);
+            border-radius: 7px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .brand-mark svg {
+            width: 14px;
+            height: 14px;
+            fill: white;
+        }
+
+        .brand-name {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #e8e9f0;
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+        }
+
+        .brand-name small {
+            display: block;
+            font-size: 10.5px;
+            font-weight: 400;
+            color: var(--ink-3);
+            letter-spacing: 0.01em;
+        }
+
+        .sidebar-section {
+            padding: 14px 14px 6px;
+            font-size: 9.5px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--ink-3);
+        }
+
+        .new-chat-btn {
+            margin: 6px 14px 4px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 11px;
+            background: var(--slate-2);
+            border: 1px dashed var(--slate-hi);
+            border-radius: 7px;
+            color: #9ea2bc;
+            font-size: 12.5px;
+            font-family: var(--sans);
+            cursor: pointer;
+            transition: background .15s, border-color .15s, color .15s;
+            width: calc(100% - 28px);
+            text-align: left;
+        }
+
+        .new-chat-btn:hover {
+            background: var(--slate-3);
+            border-color: #4a5070;
+            color: #d0d3e8;
+        }
+
+        .new-chat-btn svg {
+            width: 12px;
+            height: 12px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
+        .history-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 4px 14px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--slate-3) transparent;
+        }
+
+        .history-item {
+            padding: 7px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #9ea2bc;
+            cursor: pointer;
+            transition: background .15s, color .15s;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.4;
+        }
+
+        .history-item:hover {
+            background: var(--slate-2);
+            color: #d0d3e8;
+        }
+
+        .history-item.active {
+            background: var(--slate-3);
+            color: #e8e9f0;
+        }
+
+        .sidebar-footer {
+            padding: 12px 14px;
+            border-top: 1px solid var(--slate-3);
+            flex-shrink: 0;
+        }
+
+        .status-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 11.5px;
+            color: var(--ink-3);
+            font-family: var(--mono);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--ink-3);
+            flex-shrink: 0;
+            transition: background .3s;
+        }
+
+        .status-dot.ready {
+            background: #4ade80;
+        }
+
+        .status-dot.busy {
+            background: #fbbf24;
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .3
+            }
+        }
+
+        .config-tags {
+            display: flex;
+            gap: 4px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .cfg-tag {
+            font-size: 9.5px;
+            font-family: var(--mono);
+            color: #6a6e88;
+            background: var(--slate-2);
+            border: 1px solid var(--slate-3);
+            border-radius: 4px;
+            padding: 2px 7px;
+        }
+
+        /* ── Main ──────────────────────────────────────── */
+        .main {
+            display: grid;
+            grid-template-rows: 56px 1fr auto;
+            overflow: hidden;
+            background: var(--sand);
+        }
+
+        /* ── Topbar ────────────────────────────────────── */
+        .topbar {
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            border-bottom: 1px solid var(--border);
+            background: var(--sand);
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .topbar-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--ink);
+            letter-spacing: -0.01em;
+        }
+
+        .topbar-title span {
+            color: var(--ink-3);
+            font-weight: 400;
+        }
+
+        .topbar-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mode-badge {
+            font-size: 10.5px;
+            font-family: var(--mono);
+            background: var(--sand-2);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 2px 8px;
+            color: var(--ink-2);
+        }
+
+        /* ── Messages ──────────────────────────────────── */
+        #messages {
+            overflow-y: auto;
+            padding: 28px 28px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--sand-3) transparent;
+        }
+
+        /* Welcome */
+        .welcome {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-align: center;
+            padding: 40px 20px 20px;
+            animation: fadeUp .35s ease;
+        }
+
+        .welcome-glyph {
+            width: 52px;
+            height: 52px;
+            background: var(--slate);
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 6px;
+        }
+
+        .welcome-glyph svg {
+            width: 26px;
+            height: 26px;
+            fill: var(--accent);
+        }
+
+        .welcome h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--ink);
+            letter-spacing: -0.03em;
+        }
+
+        .welcome p {
+            font-size: 13.5px;
+            color: var(--ink-2);
+            max-width: 400px;
+            line-height: 1.65;
+        }
+
+        .suggestions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 18px;
+            width: 100%;
+            max-width: 560px;
+        }
+
+        .sug {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 10px 14px;
+            font-size: 12.5px;
+            color: var(--ink-2);
+            cursor: pointer;
+            text-align: left;
+            transition: border-color .15s, box-shadow .15s, color .15s;
+            line-height: 1.45;
+        }
+
+        .sug:hover {
+            border-color: var(--accent);
+            color: var(--ink);
+            box-shadow: 0 2px 8px rgba(232, 98, 42, .1);
+        }
+
+        .sug-label {
+            font-size: 9.5px;
+            font-weight: 600;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: var(--ink-3);
+            margin-bottom: 3px;
+        }
+
+        /* Message rows */
+        .msg {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            animation: fadeUp .2s ease;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        /* User msg: right-aligned, narrower */
+        .msg.user {
+            align-items: flex-end;
+        }
+
+        .msg.user .bubble {
+            background: var(--slate);
+            color: #d8daf0;
+            border: none;
+            border-radius: 14px 14px 3px 14px;
+            max-width: 78%;
+        }
+
+        .msg.asst .bubble {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 3px 14px 14px 14px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .05);
+        }
+
+        .msg.asst .bubble.generate-bubble {
+            background: var(--sand-2);
+            border-color: var(--sand-3);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+        }
+
+        .msg-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--ink-3);
+            padding: 0 4px;
+        }
+
+        .msg-meta .role {
+            font-weight: 600;
+            color: var(--ink-2);
+        }
+
+        .msg.user .msg-meta {
+            flex-direction: row-reverse;
+        }
+
+        .intent-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 500;
+            font-family: var(--mono);
+            letter-spacing: 0.04em;
+        }
+
+        .ic-qa {
+            background: var(--blue-bg);
+            color: var(--blue);
+        }
+
+        .ic-generate {
+            background: var(--green-bg);
+            color: var(--green);
+        }
+
+        .ic-validate {
+            background: var(--amber-bg);
+            color: var(--amber);
+        }
+
+        .bubble {
+            padding: 12px 16px;
+            font-size: 13.5px;
+            line-height: 1.75;
+            word-break: break-word;
+        }
+
+        .msg.user .bubble {
+            white-space: pre-wrap;
+        }
+
+        /* Markdown inside bubble */
+        .bubble p {
+            margin-bottom: .6em;
+        }
+
+        .bubble p:last-child {
+            margin-bottom: 0;
+        }
+
+        .bubble ul,
+        .bubble ol {
+            margin: .4em 0 .6em 1.2em;
+        }
+
+        .bubble li {
+            margin-bottom: .25em;
+            line-height: 1.65;
+        }
+
+        .bubble ul li::marker {
+            color: var(--accent);
+        }
+
+        .bubble strong {
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .bubble em {
+            font-style: italic;
+            color: var(--ink-2);
+        }
+
+        .bubble code {
+            font-family: var(--mono);
+            font-size: 12px;
+            background: var(--sand-2);
+            border: 1px solid var(--sand-3);
+            border-radius: 4px;
+            padding: 1px 5px;
+            color: var(--accent);
+        }
+
+        .bubble pre {
+            background: var(--slate);
+            border-radius: var(--r);
+            padding: 14px 16px;
+            overflow-x: auto;
+            margin: 10px 0 4px;
+        }
+
+        .bubble pre code {
+            font-family: var(--mono);
+            font-size: 12px;
+            background: none;
+            border: none;
+            padding: 0;
+            color: #cdd6f4;
+        }
+
+        /* Validate cards */
+        .validate-card {
+            margin-top: 10px;
+            border-radius: var(--r);
+            padding: 10px 14px;
+            font-size: 12.5px;
+        }
+
+        .validate-card.valid {
+            background: var(--green-bg);
+            border: 1px solid #a7f3d0;
+            color: var(--green);
+        }
+
+        .validate-card.invalid {
+            background: var(--red-bg);
+            border: 1px solid #fca5a5;
+            color: var(--red);
+        }
+
+        .vc-title {
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 12.5px;
+        }
+
+        .issue {
+            margin-top: 5px;
+            padding: 5px 10px;
+            border-left: 2px solid;
+            border-radius: 0 5px 5px 0;
+            font-size: 11.5px;
+            font-family: var(--mono);
+            line-height: 1.5;
+        }
+
+        .issue.error {
+            border-color: var(--red);
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .issue.warning {
+            border-color: #f59e0b;
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* ── JSON Viewer ───────────────────────────────── */
+        .json-viewer {
+            margin-top: 10px;
+            border-radius: var(--r);
+            border: 1px solid #cfc8be;
+            background: linear-gradient(180deg, #f3efe8 0%, #ece6de 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55);
+            overflow: hidden;
+            font-family: var(--mono);
+            font-size: 12px;
+        }
+
+        .json-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 14px;
+            background: rgba(28, 31, 46, .92);
+            border-bottom: 1px solid rgba(28, 31, 46, .18);
+        }
+
+        .json-toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .json-label {
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #9ea2bc;
+        }
+
+        .json-bytes {
+            font-size: 10px;
+            color: #6a6e88;
+        }
+
+        .json-toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .json-btn {
+            font-size: 10.5px;
+            font-family: var(--mono);
+            padding: 2px 9px;
+            border-radius: 4px;
+            border: 1px solid var(--slate-hi);
+            background: var(--slate-3);
+            color: #9ea2bc;
+            cursor: pointer;
+            transition: background .15s, color .15s;
+        }
+
+        .json-btn:hover {
+            background: var(--slate-hi);
+            color: #d0d3e8;
+        }
+
+        .json-btn.copied {
+            color: #4ade80;
+            border-color: #4ade80;
+        }
+
+        .json-body {
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, .38) 0%, rgba(255, 255, 255, .12) 100%),
+                #e6e0d7;
+            padding: 14px 16px;
+            overflow-x: auto;
+            max-height: 420px;
+            overflow-y: auto;
+            line-height: 1.65;
+        }
+
+        .json-body code {
+            display: block;
+            white-space: pre;
+            min-width: max-content;
+        }
+
+        .json-body::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+
+        .json-body::-webkit-scrollbar-thumb {
+            background: var(--slate-hi);
+            border-radius: 3px;
+        }
+
+        /* Syntax colours */
+        .jk {
+            color: #2356a3;
+        }
+
+        /* key */
+        .js {
+            color: #2d7751;
+        }
+
+        /* string value */
+        .jn {
+            color: #b35c21;
+        }
+
+        /* number */
+        .jb {
+            color: #7651b5;
+        }
+
+        /* boolean/null */
+        .jp {
+            color: #5f6478;
+        }
+
+        /* punctuation */
+
+        /* Cursor */
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 13px;
+            background: var(--accent);
+            margin-left: 2px;
+            vertical-align: middle;
+            border-radius: 1px;
+            animation: blink .9s step-end infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0
+            }
+        }
+
+        /* ── Input area ────────────────────────────────── */
+        .input-area {
+            padding: 14px 24px 18px;
+            background: var(--sand);
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .input-shell {
+            background: white;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, .06);
+            transition: border-color .15s, box-shadow .15s;
+            overflow: hidden;
+        }
+
+        .input-shell:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 2px 12px rgba(232, 98, 42, .12);
+        }
+
+        .input-row {
+            display: flex;
+            align-items: flex-end;
+            padding: 10px 10px 10px 16px;
+            gap: 8px;
+        }
+
+        #prompt {
+            flex: 1;
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 13.5px;
+            line-height: 1.6;
+            resize: none;
+            max-height: 140px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            /* FIX: no extra padding, vertically centred single-line */
+            padding: 0;
+            display: block;
+        }
+
+        #prompt::placeholder {
+            color: var(--ink-3);
+        }
+
+        #send-btn {
+            flex-shrink: 0;
+            width: 34px;
+            height: 34px;
+            background: var(--accent);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: background .15s, transform .1s;
+            align-self: flex-end;
+        }
+
+        #send-btn:hover:not(:disabled) {
+            background: var(--accent-2);
+        }
+
+        #send-btn:active:not(:disabled) {
+            transform: scale(.93);
+        }
+
+        #send-btn:disabled {
+            opacity: .35;
+            cursor: not-allowed;
+        }
+
+        #send-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: white;
+        }
+
+        .input-footer {
+            border-top: 1px solid var(--sand-2);
+            padding: 6px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .input-hint {
+            font-size: 11px;
+            color: var(--ink-3);
+        }
+
+        .input-modes {
+            display: flex;
+            gap: 4px;
+        }
+
+        .imode {
+            font-size: 10px;
+            font-family: var(--mono);
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            color: var(--ink-3);
+            background: var(--sand-2);
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--sand-3);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <div class="brand-mark">
+                        <svg viewBox="0 0 16 16">
+                            <path d="M2 3h12v2H2zm2 4h8v2H4zm2 4h4v2H6z" />
+                        </svg>
+                    </div>
+                    <div class="brand-name">ETL Assistant<small>Operator Config</small></div>
+                </div>
+            </div>
+
+            <button class="new-chat-btn" onclick="newChat()">
+                <svg viewBox="0 0 16 16">
+                    <path d="M8 3v10M3 8h10" />
+                </svg>
+                New conversation
+            </button>
+
+            <div class="sidebar-section">History</div>
+            <div class="history-list" id="history-list">
+                <!-- populated by JS -->
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="status-row">
+                    <div class="status-dot" id="status-dot"></div>
+                    <span id="status-label">Initialising</span>
+                </div>
+                <div class="config-tags">
+                    <span class="cfg-tag">hybrid</span>
+                    <span class="cfg-tag">top-k 5</span>
+                    <span class="cfg-tag">stream</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <main class="main">
+            <div class="topbar">
+                <span class="topbar-title">Conversation <span id="conv-title"></span></span>
+                <div class="topbar-right">
+                    <span class="mode-badge">retrieval: hybrid</span>
+                </div>
+            </div>
+
+            <div id="messages">
+                <div class="welcome" id="welcome">
+                    <div class="welcome-glyph">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M3 4h18v3H3zm2 5h14v3H5zm2 5h10v3H7z" />
+                        </svg>
+                    </div>
+                    <h2>How can I help?</h2>
+                    <p>Ask about ETL operators, generate configuration JSON, or paste a config to validate.</p>
+                    <div class="suggestions">
+                        <div class="sug" onclick="usePrompt(this)">
+                            <div class="sug-label">Question</div>
+                            How do I configure a filter operator?
+                        </div>
+                        <div class="sug" onclick="usePrompt(this)">
+                            <div class="sug-label">Generate</div>
+                            Generate a join config for two CSV sources
+                        </div>
+                        <div class="sug" onclick="usePrompt(this)">
+                            <div class="sug-label">Question</div>
+                            What operators support streaming mode?
+                        </div>
+                        <div class="sug" onclick="usePrompt(this)">
+                            <div class="sug-label">Validate</div>
+                            Validate my pipeline JSON
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <div class="input-shell">
+                    <div class="input-row">
+                        <textarea id="prompt" rows="1" placeholder="Ask something about ETL operators…"
+                            focus
+                            autocomplete="off" spellcheck="false"></textarea>
+                        <button id="send-btn" onclick="sendMessage()" title="Send (Enter)">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M2 21l21-9L2 3v7l15 2-15 2v7z" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="input-footer">
+                        <span class="input-hint">Enter to send &nbsp;·&nbsp; Shift+Enter for new line</span>
+                        <div class="input-modes">
+                            <span class="imode">qa</span>
+                            <span class="imode">generate</span>
+                            <span class="imode">validate</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const messagesEl = document.getElementById('messages');
+        const promptEl = document.getElementById('prompt');
+        const sendBtn = document.getElementById('send-btn');
+        const statusDot = document.getElementById('status-dot');
+        const statusLabel = document.getElementById('status-label');
+        const historyList = document.getElementById('history-list');
+        const convTitle = document.getElementById('conv-title');
+
+        let busy = false;
+        let convCount = 0;
+        let currentConvEl = null;
+        const jsonStore = [];
+
+        setTimeout(() => {
+            statusDot.classList.add('ready');
+            statusLabel.textContent = 'Ready';
+        }, 900);
+
+        /* ── Textarea auto-resize ──────────────────────── */
+        promptEl.addEventListener('input', () => {
+            promptEl.style.height = 'auto';
+            promptEl.style.height = Math.min(promptEl.scrollHeight, 140) + 'px';
+        });
+        promptEl.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+        });
+
+        function usePrompt(el) {
+            const clone = el.cloneNode(true);
+            const label = clone.querySelector('.sug-label');
+            if (label) label.remove();
+            promptEl.value = clone.textContent.trim();
+            promptEl.dispatchEvent(new Event('input'));
+            promptEl.focus();
+        }
+
+        function scrollBottom() {
+            messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: 'smooth' });
+        }
+
+        function removeWelcome() {
+            const w = document.getElementById('welcome');
+            if (w) w.remove();
+        }
+
+        function ts() {
+            return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        /* ── History sidebar ───────────────────────────── */
+        function startNewConv(firstMsg) {
+            // deactivate previous
+            document.querySelectorAll('.history-item').forEach(el => el.classList.remove('active'));
+            convCount++;
+            const label = firstMsg.length > 36 ? firstMsg.slice(0, 36) + '…' : firstMsg;
+            const item = document.createElement('div');
+            item.className = 'history-item active';
+            item.textContent = label;
+            item.title = firstMsg;
+            historyList.prepend(item);
+            currentConvEl = item;
+            convTitle.textContent = `#${convCount}`;
+        }
+
+        function newChat() {
+            messagesEl.innerHTML = '';
+            const welcome = document.createElement('div');
+            welcome.id = 'welcome';
+            welcome.className = 'welcome';
+            welcome.innerHTML = `
+      <div class="welcome-glyph"><svg viewBox="0 0 24 24"><path d="M3 4h18v3H3zm2 5h14v3H5zm2 5h10v3H7z"/></svg></div>
+      <h2>How can I help?</h2>
+      <p>Ask about ETL operators, generate configuration JSON, or paste a config to validate.</p>
+      <div class="suggestions">
+        <div class="sug" onclick="usePrompt(this)"><div class="sug-label">Question</div>How do I configure a filter operator?</div>
+        <div class="sug" onclick="usePrompt(this)"><div class="sug-label">Generate</div>Generate a join config for two CSV sources</div>
+        <div class="sug" onclick="usePrompt(this)"><div class="sug-label">Question</div>What operators support streaming mode?</div>
+        <div class="sug" onclick="usePrompt(this)"><div class="sug-label">Validate</div>Validate my pipeline JSON</div>
+      </div>`;
+            messagesEl.appendChild(welcome);
+            convTitle.textContent = '';
+            promptEl.focus();
+        }
+
+        /* ── Add messages ──────────────────────────────── */
+        function addUserMsg(text) {
+            removeWelcome();
+            const d = document.createElement('div');
+            d.className = 'msg user';
+
+            const meta = document.createElement('div');
+            meta.className = 'msg-meta';
+            meta.innerHTML = `<span>${ts()}</span><span class="role">You</span>`;
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.textContent = text; // preserves newlines via white-space:pre-wrap
+
+            d.appendChild(meta);
+            d.appendChild(bubble);
+            messagesEl.appendChild(d);
+            scrollBottom();
+        }
+
+        function addAsstMsg() {
+            const d = document.createElement('div');
+            d.className = 'msg asst';
+            // BUG FIX: each message gets its OWN badge holder with a unique id-less approach;
+            // we return a reference to the holder element directly instead of relying on getElementById
+            const meta = document.createElement('div');
+            meta.className = 'msg-meta';
+            meta.innerHTML = `<span class="role">Assistant</span><span>${ts()}</span>`;
+            const badgeHolder = document.createElement('span');
+            meta.appendChild(badgeHolder);
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.innerHTML = '<span class="cursor"></span>';
+
+            d.appendChild(meta);
+            d.appendChild(bubble);
+            messagesEl.appendChild(d);
+            scrollBottom();
+            return { el: d, bubble, badgeHolder };
+        }
+
+        /* ── Send ──────────────────────────────────────── */
+        let rawText = '';
+        let activeBubble = null;
+        let activeBadgeHolder = null;
+        let activeIntent = null;
+
+        async function sendMessage() {
+            const text = promptEl.value.trim();
+            if (!text || busy) return;
+
+            if (convCount === 0 || !document.querySelector('.history-item.active')) {
+                startNewConv(text);
+            }
+
+            busy = true;
+            sendBtn.disabled = true;
+            statusDot.className = 'status-dot busy';
+            statusLabel.textContent = 'Thinking';
+            promptEl.value = '';
+            promptEl.style.height = 'auto';
+            rawText = '';
+            activeIntent = null;
+
+            addUserMsg(text);
+            const { bubble, badgeHolder } = addAsstMsg();
+            activeBubble = bubble;
+            activeBadgeHolder = badgeHolder;
+
+            try {
+                const res = await fetch('/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text }),
+                });
+                if (!res.ok) throw new Error(`Server error ${res.status}`);
+
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder();
+                let buf = '', validateData = null;
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    buf += decoder.decode(value, { stream: true });
+                    const lines = buf.split('\n');
+                    buf = lines.pop();
+                    for (const line of lines) {
+                        if (!line.startsWith('data: ')) continue;
+                        let evt;
+                        try { evt = JSON.parse(line.slice(6)); } catch { continue; }
+                        if (evt.type === 'intent') { activeIntent = evt.intent; setIntent(evt.intent, activeBadgeHolder); }
+                        else if (evt.type === 'token') appendToken(evt.text);
+                        else if (evt.type === 'answer') { rawText = evt.text; }
+                        else if (evt.type === 'validate_result') validateData = evt;
+                        else if (evt.type === 'error') { rawText += `\n\nError: ${evt.text}`; }
+                    }
+                }
+                finishBubble(validateData ? renderValidateCard(validateData) : '', activeIntent);
+            } catch (err) {
+                rawText = `Connection error: ${err.message}`;
+                finishBubble('', activeIntent);
+            }
+
+            busy = false;
+            sendBtn.disabled = false;
+            statusDot.className = 'status-dot ready';
+            statusLabel.textContent = 'Ready';
+            activeBubble = null;
+            activeBadgeHolder = null;
+            activeIntent = null;
+            promptEl.focus();
+        }
+
+        /* BUG FIX: accept badgeHolder as parameter — no getElementById */
+        function setIntent(intent, holder) {
+            if (!holder) return;
+            const labels = { qa: 'Q&A', generate: 'Generate', validate: 'Validate' };
+            const cls = { qa: 'ic-qa', generate: 'ic-generate', validate: 'ic-validate' };
+            const s = document.createElement('span');
+            s.className = `intent-chip ${cls[intent] || 'ic-qa'}`;
+            s.textContent = labels[intent] || intent;
+            holder.innerHTML = '';
+            holder.appendChild(s);
+        }
+
+        function appendToken(tok) {
+            rawText += tok;
+            if (!activeBubble) return;
+            activeBubble.innerHTML = renderMarkdown(rawText) + '<span class="cursor"></span>';
+            scrollBottom();
+        }
+
+        function finishBubble(extra = '', intent = null) {
+            if (!activeBubble) return;
+            // For generate intent, try to extract and render JSON block beautifully
+            if (intent === 'generate') {
+                const jsonHtml = tryRenderJson(rawText);
+                if (jsonHtml) {
+                    activeBubble.classList.add('generate-bubble');
+                    activeBubble.innerHTML = jsonHtml + extra;
+                    return;
+                }
+            }
+            activeBubble.classList.remove('generate-bubble');
+            activeBubble.innerHTML = renderMarkdown(rawText) + extra;
+        }
+
+        /* ── Validate card ─────────────────────────────── */
+        function renderValidateCard(data) {
+            if (data.error)
+                return `<div class="validate-card invalid"><div class="vc-title">Pipeline error</div>${escHtml(data.error)}</div>`;
+            if (data.valid)
+                return `<div class="validate-card valid"><div class="vc-title">✓ Configuration is valid</div>No issues detected.</div>`;
+            const errors = (data.errors || []).filter(e => e.severity === 'error');
+            const warnings = (data.errors || []).filter(e => e.severity === 'warning');
+            let html = `<div class="validate-card invalid"><div class="vc-title">${errors.length} error(s), ${warnings.length} warning(s)</div>`;
+            errors.forEach(e => { html += `<div class="issue error">${escHtml(e.message || JSON.stringify(e))}</div>`; });
+            warnings.forEach(w => { html += `<div class="issue warning">${escHtml(w.message || JSON.stringify(w))}</div>`; });
+            return html + '</div>';
+        }
+
+        /* ── JSON Viewer ───────────────────────────────── */
+        function tryRenderJson(text) {
+            // Extract JSON from fenced block or raw text
+            let jsonStr = null;
+            const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+            if (fenceMatch) {
+                jsonStr = fenceMatch[1].trim();
+            } else {
+                // Try to find a top-level { or [ in the text
+                const start = text.search(/[\{\[]/);
+                if (start !== -1) jsonStr = text.slice(start).trim();
+            }
+            if (!jsonStr) return null;
+
+            let parsed;
+            try { parsed = JSON.parse(jsonStr); } catch { return null; }
+
+            const pretty = JSON.stringify(parsed, null, 2);
+            const bytes = new TextEncoder().encode(pretty).length;
+            const sizeStr = bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
+            const prefixText = text.slice(0, fenceMatch ? text.indexOf('```') : text.search(/[\{\[]/)).trim();
+            const jsonId = jsonStore.length;
+            jsonStore.push(pretty);
+
+            let html = '';
+            if (prefixText) html += `<div style="margin-bottom:10px">${renderMarkdown(prefixText)}</div>`;
+
+            html += `
+      <div class="json-viewer">
+        <div class="json-toolbar">
+          <div class="json-toolbar-left">
+            <span class="json-label">JSON</span>
+            <span class="json-bytes">${sizeStr}</span>
+          </div>
+          <div class="json-toolbar-right">
+            <button class="json-btn" data-json-id="${jsonId}" onclick="copyJson(this)">Copy</button>
+          </div>
+        </div>
+        <div class="json-body"><code>${syntaxHighlightJson(pretty)}</code></div>
+      </div>`;
+            return html;
+        }
+
+        function copyJson(btn) {
+            const text = jsonStore[parseInt(btn.dataset.jsonId, 10)];
+            navigator.clipboard.writeText(text).then(() => {
+                btn.textContent = 'Copied!';
+                btn.classList.add('copied');
+                setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1800);
+            });
+        }
+
+        function syntaxHighlightJson(json) {
+            // Tokenise with a regex and wrap spans
+            return json.replace(
+                /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?|[{}\[\],:])/g,
+                (match) => {
+                    if (/^"/.test(match)) {
+                        if (/:$/.test(match)) {
+                            // key: strip trailing colon for display, re-add as punctuation
+                            const key = match.slice(0, -1);
+                            return `<span class="jk">${escHtml(key)}</span><span class="jp">:</span>`;
+                        }
+                        return `<span class="js">${escHtml(match)}</span>`;
+                    }
+                    if (/true|false|null/.test(match)) return `<span class="jb">${match}</span>`;
+                    if (/^-?\d/.test(match)) return `<span class="jn">${match}</span>`;
+                    return `<span class="jp">${escHtml(match)}</span>`;
+                }
+            );
+        }
+
+        /* ── Helpers ───────────────────────────────────── */
+        function escHtml(s) {
+            return String(s)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        /*
+         * BUG FIX: proper markdown renderer
+         * Handles: fenced code, inline code, bold, italic, bullet lists (* and -)
+         */
+        function renderMarkdown(raw) {
+            const lines = raw.split('\n');
+            const out = [];
+            let inCode = false;
+            let codeBuf = [];
+            let inList = false;
+            let listBuf = [];
+
+            function flushList() {
+                if (!listBuf.length) return;
+                out.push('<ul>' + listBuf.map(li => `<li>${inlineRender(li)}</li>`).join('') + '</ul>');
+                listBuf = [];
+                inList = false;
+            }
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+
+                // Fenced code blocks
+                if (line.startsWith('```')) {
+                    if (inCode) {
+                        out.push(`<pre><code>${escHtml(codeBuf.join('\n'))}</code></pre>`);
+                        codeBuf = [];
+                        inCode = false;
+                    } else {
+                        flushList();
+                        inCode = true;
+                    }
+                    continue;
+                }
+                if (inCode) { codeBuf.push(line); continue; }
+
+                // Bullet list items: lines starting with "* " or "- "
+                const listMatch = line.match(/^([*\-])\s+(.+)/);
+                if (listMatch) {
+                    inList = true;
+                    listBuf.push(listMatch[2]);
+                    continue;
+                }
+
+                // Non-list line — flush any open list
+                if (inList) flushList();
+
+                // Blank line → paragraph break
+                if (line.trim() === '') {
+                    out.push('<p></p>');
+                    continue;
+                }
+
+                out.push(`<p>${inlineRender(line)}</p>`);
+            }
+
+            if (inCode) out.push(`<pre><code>${escHtml(codeBuf.join('\n'))}</code></pre>`);
+            if (inList) flushList();
+
+            return out.join('');
+        }
+
+        function inlineRender(text) {
+            // inline code
+            text = text.replace(/`([^`]+)`/g, (_, c) => `<code>${escHtml(c)}</code>`);
+            // bold
+            text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            // italic (only single * not followed by space)
+            text = text.replace(/\*(?!\s)(.+?)(?<!\s)\*/g, '<em>$1</em>');
+            return text;
+        }
+    </script>
+</body>
+
+</html>

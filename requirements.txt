@@ -1,0 +1,23 @@
+# ETL Configuration Assistant — Python dependencies
+#
+# Install with:
+#   pip install -r requirements.txt
+#
+# Ollama must be installed and running separately:
+#   https://ollama.com/download
+#
+# Pull required models before first run:
+#   ollama pull nomic-embed-text
+#   ollama pull qwen3:latest
+
+# Vector similarity search
+faiss-cpu>=1.7.4
+
+# BM25 sparse retrieval
+rank-bm25>=0.2.2
+
+# HTTP client for Ollama API
+requests>=2.31.0
+
+# Numerical operations
+numpy>=1.24.0

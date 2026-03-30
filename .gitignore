@@ -1,0 +1,13 @@
+# Pycache Files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*$py.class
+
+# Data
+data/
+index/
+
+# VS Code
+.vscode/

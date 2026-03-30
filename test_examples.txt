@@ -1,0 +1,115 @@
+Q-1: Can I use TTL in batch mode?
+A-1: No, you cannot use TTL in batch mode.
+According to CONFIGURATION RULES (Rule 4) and CACHE SETTINGS (Batch Mode section), in Batch mode:
+* TTL is not allowed.
+* The only supported refresh policy is "OnStartup".
+
+
+Q-2: Create a lookup config for streaming mode using MySQL to lookup customer names.
+A-2:
+{
+  "operatorType": "Lookup",
+  "executionMode": "Streaming",
+  "lookupSource": {
+    "type": "RDBMS",
+    "connectionId": "mysql_connection",
+    "tableName": "customers"
+  },
+  "joinConditions": [
+    {
+      "sourceField": "customerId",
+      "lookupField": "id",
+      "operator": "="
+    }
+  ],
+  "cacheSettings": {
+    "enabled": true,
+    "size": 10000,
+    "ttl": 3600,
+    "refreshPolicy": "Periodic"
+  },
+  "outputMapping": {
+    "mode": "SelectedFields",
+    "fields": [
+      "name"
+    ]
+  },
+  "errorHandling": {
+    "onNoMatch": "UseDefaults",
+    "defaultValues": {
+      "name": "Unknown Customer"
+    }
+  }
+}
+
+
+Q-3: What's the maximum cache size for Dragonfly?
+A-3: The maximum cache size for Dragonfly is 1,000,000 rows.
+This information is found in the Dragonfly Cache section of the LOOKUP SOURCES context.
+
+
+Q-4: What's the difference between Dragonfly and RDBMS lookup?
+A-4: Based on the provided context, the differences between Dragonfly and RDBMS lookups are as follows:
+
+1. Storage Type and Performance
+* Dragonfly: It is an in-memory key-value store, making it best suited for frequently accessed reference data.
+* RDBMS: It is a relational database lookup, best suited for less frequently accessed data.
+
+2. Maximum Cache Size
+* Dragonfly: Supports a maximum cache size of 1,000,000 rows.
+* RDBMS: Supports a maximum cache size of 100,000 rows.
+
+3. Supported Databases
+* Dragonfly: No specific database types are listed (it is an in-memory store).
+* RDBMS: Supports PostgreSQL, MySQL, Oracle, and SQL Server.
+
+4. Commonalities
+* Both sources are supported in Batch and Streaming modes.
+
+
+Q-5: Is this config valid?
+{
+  "operatorType": "Lookup",
+  "executionMode": "Batch",
+  "lookupSource": {
+    "type": "RDBMS",
+    "connectionId": "mysql_connection",
+    "tableName": "customers"
+  },
+  "joinConditions": [
+    {
+      "sourceField": "customerId",
+      "lookupField": "id",
+      "operator": "="
+    }
+  ],
+  "cacheSettings": {
+    "enabled": true,
+    "size": 10000,
+    "ttl": 3600,
+    "refreshPolicy": "Periodic"
+  },
+  "outputMapping": {
+    "mode": "SelectedFields",
+    "fields": [
+      "name",
+      "email"
+    ]
+  },
+  "errorHandling": {
+    "onNoMatch": "UseDefaults",
+    "defaultValues": {
+      "name": "Unknown Customer",
+      "email": ""
+    }
+  }
+}
+A-5: The configuration is invalid because it uses Batch execution mode with cache settings (Periodic refresh policy and TTL) that are only allowed in Streaming mode.
+
+❌ [cacheSettings.refreshPolicy] In Batch mode, refreshPolicy must be 'OnStartup'. Current value is 'Periodic'.
+
+→ Fix: Change refreshPolicy to 'OnStartup' for Batch execution mode.
+
+❌ [cacheSettings.ttl] In Batch mode, TTL is not supported. Current value is 3600.
+
+→ Fix: Remove the 'ttl' field from cacheSettings when using Batch mode.
